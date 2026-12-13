@@ -1,0 +1,20 @@
+import { Router } from 'express';
+import { allowRoles, requireAuth } from '../middleware/auth.middleware.js';
+import { createAdminService, createAdminStaff, listAdminCentres, listAdminServices, listAdminStaff, reviewStaffRegistration, updateAdminService, updateStaffCentres } from '../controllers/admin.controller.js';
+import { createCentre, deleteCentre, updateCentre } from '../controllers/centre.controller.js';
+
+const router = Router();
+router.use(requireAuth, allowRoles('admin'));
+router.get('/centres', listAdminCentres);
+router.post('/centres', createCentre);
+router.put('/centres/:id', updateCentre);
+router.patch('/centres/:id', updateCentre);
+router.delete('/centres/:id', deleteCentre);
+router.get('/centres/:centreId/services', listAdminServices);
+router.post('/centres/:centreId/services', createAdminService);
+router.patch('/services/:serviceId', updateAdminService);
+router.get('/staff', listAdminStaff);
+router.patch('/staff/:staffId/review', reviewStaffRegistration);
+router.post('/staff', createAdminStaff);
+router.patch('/staff/:staffId/centres', updateStaffCentres);
+export default router;
