@@ -1,190 +1,341 @@
-# WaitLess
+# WaitLess – Queue Booking and Tracking System
 
-WaitLess is a queue booking and tracking application. Customers can find a service centre, reserve a queue token, follow their position, and plan when to leave. Assigned staff can manage waiting customers from a queue dashboard.
+## 1. Project Name and Description
 
-## Features
+**WaitLess** is a MERN stack-based queue booking and tracking application designed to reduce waiting time at service centres.
 
-- Customer registration activates immediately. Staff registration waits for administrator review and centre assignment.
-- Public browsing of active service centres and their services.
-- Daily per-service token numbers assigned by an atomic MongoDB counter.
-- Booking history, queue position, current token, approximate wait, and cancellation.
-- Travel-time entry with a suggested departure time.
-- Staff dashboard for assigned centres: waiting, serving, completed, and skipped customers.
-- Separate admin dashboard for centre, service, and staff account management.
-- Atomic call-next transitions and a database constraint limiting each service/day to one serving token.
-- Responsive React pages, loading and empty states, and API error feedback.
+Instead of waiting physically in long queues, customers can browse available service centres, book queue tokens online, track their queue position, and plan when to leave based on the estimated waiting time.
 
-## Technology
+The application provides separate access for customers, staff, and administrators, making queue management easier and more organized.
 
-- Frontend: React 19, React Router 7, Axios, Vite 6.
-- Backend: Node.js ES modules, Express 4, Mongoose 9, MongoDB.
-- Authentication: bcrypt password hashing and signed JWTs.
+## 2. Features and Functionality
 
-## Architecture
+### Customer Features
 
-The React app uses role-specific page routes, a shared authentication context, and Axios service modules. Express mounts route modules for health, authentication, public centre browsing, customer tokens, staff queue management, and admin management. Controllers validate and authorize requests; Mongoose models enforce data shape and queue uniqueness. Staff authorization checks the current account's assigned centre IDs against each service.
+- Register and log in securely.
+- Browse available service centres and their services.
+- Book queue tokens online.
+- Receive a unique daily token number for each service.
+- View current token number, queue position, and estimated waiting time.
+- Enter travel time and get a suggested departure time.
+- View booking history and individual booking details.
+- Cancel active bookings.
+
+### Staff Features
+
+- Register for a staff account and wait for admin approval.
+- Access assigned service centres.
+- View and manage customer queues.
+- Call the next waiting customer.
+- Mark tokens as completed or skipped.
+- Track the current serving and waiting tokens.
+
+### Admin Features
+
+- Manage service centres and their details.
+- Add, update, activate, or deactivate services.
+- View staff registrations.
+- Approve or reject staff accounts.
+- Assign staff members to service centres.
+- Manage staff assignments and service availability.
+
+### Additional Features
+
+- Role-based access control.
+- Secure password hashing and JWT authentication.
+- Atomic token number generation to avoid duplicate numbers.
+- Database constraints to maintain queue consistency.
+- Responsive user interface.
+- Loading, empty, and error states for better user experience.
+
+## 3. Technologies Used
+
+### Frontend
+
+- React 19 – Building the user interface.
+- React Router 7 – Client-side navigation.
+- Axios – Communicating with backend APIs.
+- Vite 6 – Development server and production build.
+- CSS – Styling and responsive layouts.
+
+### Backend
+
+- Node.js – JavaScript runtime.
+- Express.js 4 – Backend API development.
+- Mongoose 9 – MongoDB object modelling.
+- JSON Web Token (JWT) – User authentication.
+- bcryptjs – Password hashing.
+- CORS – Cross-origin request handling.
+- dotenv – Environment variable management.
+
+### Database
+
+- MongoDB – Storing users, service centres, services, queue tokens, and token counters.
+
+### Development Tools
+
+- Visual Studio Code
+- Git and GitHub
+- Postman
+- Code0 with Codex for project analysis and development assistance.
+
+## 4. Application Architecture
+
+WaitLess follows a three-layer MERN stack architecture.
+
+### Architecture Overview
 
 ```text
-client/src/
-  components/       Shared UI components
-  context/          Authentication state
-  pages/            Landing, auth, directory, booking, admin, and staff pages
-  services/         Axios API functions
-  styles/           Global and page styles
-server/src/
-  config/           MongoDB connection
-  controllers/      Request handlers
-  middleware/       JWT and role authorization
-  models/           User, centre, service, token, and counter schemas
-  routes/           Express API routes
-  services/         Authentication and queue calculations
-server/scripts/     API tests, local admin/staff provisioning, and demo seed
+              CUSTOMER / STAFF / ADMIN
+                         |
+                         v
+               REACT FRONTEND
+                 (React + Vite)
+                         |
+                         v
+                 AXIOS API CALLS
+                         |
+                         v
+               EXPRESS BACKEND
+                         |
+             -----------------------
+             |          |          |
+             v          v          v
+          Routes   Middleware  Controllers
+                                  |
+                                  v
+                            MONGOOSE MODELS
+                                  |
+                                  v
+                              MONGODB
 ```
 
-## Requirements
+### Project Folder Structure
 
-- Node.js 20 or newer and npm.
-- MongoDB running locally or a MongoDB connection URI.
-
-## Installation and configuration
-
-Install dependencies from the project root:
-
-```sh
-cd client
-npm install
+```text
+WaitLess/
+|
+|-- client/
+|   |-- src/
+|   |   |-- components/
+|   |   |-- context/
+|   |   |-- pages/
+|   |   |-- services/
+|   |   |-- styles/
+|   |   |-- App.jsx
+|   |   |-- main.jsx
+|   |-- package.json
+|
+|-- server/
+|   |-- src/
+|   |   |-- config/
+|   |   |-- controllers/
+|   |   |-- middleware/
+|   |   |-- models/
+|   |   |-- routes/
+|   |   |-- services/
+|   |   |-- app.js
+|   |   |-- server.js
+|   |-- scripts/
+|   |-- package.json
+|
+|-- README.md
 ```
 
-```sh
+### Architecture Explanation
+
+- The React frontend handles user interactions and displays information.
+- Axios sends HTTP requests to the Express backend.
+- Express routes direct requests to the appropriate controllers.
+- Middleware handles authentication, role verification, and authorization.
+- Controllers process application logic and communicate with MongoDB through Mongoose.
+- MongoDB stores application data and maintains important constraints through indexes.
+
+The application has separate workflows for customers, staff, and administrators.
+
+## 5. Setup and Installation Instructions
+
+### Prerequisites
+
+Make sure the following are installed:
+
+- Node.js 20 or later
+- npm
+- MongoDB (local installation or MongoDB Atlas)
+- Git
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/Harshi-1401/WaitLess.git
+cd WaitLess
+```
+
+### Step 2: Install Backend Dependencies
+
+```bash
 cd server
 npm install
 ```
 
-Create `server/.env` based on `server/.env.example`:
+### Step 3: Configure Environment Variables
 
-```dotenv
+Create a `.env` file inside the `server` directory.
+
+Add the following configuration:
+
+```env
 PORT=5000
-MONGODB_URI=mongodb://127.0.0.1:27017/waitless
-JWT_SECRET=replace-with-a-long-random-secret
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_secure_secret_key
 ```
 
-Keep real `.env` files private. The repository ignores `.env` files, dependencies, build output, and generated test coverage. The example file is safe to commit. MongoDB must be reachable at `MONGODB_URI`; Mongoose creates the required collections and indexes when the models are first used.
+Replace the MongoDB connection string and JWT secret with your own values.
 
-## Run the application
+Do not upload your `.env` file or expose sensitive credentials on GitHub.
 
-In separate terminals from the project root:
+### Step 4: Install Frontend Dependencies
 
-```sh
-cd server
+Open another terminal:
+
+```bash
+cd client
+npm install
+```
+
+## 6. Instructions to Run the Application
+
+### Start the Backend
+
+From the `server` directory:
+
+```bash
 npm run dev
 ```
 
-```sh
-cd client
+The backend runs at:
+
+`http://localhost:5000`
+
+### Start the Frontend
+
+From the `client` directory:
+
+```bash
 npm run dev
 ```
 
-Open <http://localhost:5173>. The API defaults to <http://localhost:5000>; set `VITE_API_URL` in the client environment to change its API base URL. Health check: `GET http://localhost:5000/api/health`.
+The frontend runs at:
 
-Production frontend build:
+`http://localhost:5173`
 
-```sh
-cd client
+### Verify Backend
+
+Open the following endpoint in your browser:
+
+`http://localhost:5000/api/health`
+
+It should return a healthy API status.
+
+### Production Build
+
+From the `client` directory:
+
+```bash
 npm run build
 ```
 
-## Customer and staff pages
+### Main Application Routes
 
-- `/` landing page
-- `/register` and `/login`
-- `/centres` directory and `/centres/:id` service details
-- `/book-token` booking form
-- `/booking-confirmation/:id` booking confirmation and tracking
-- `/bookings` booking history
-- `/bookings/:id` queue tracking
-- `/staff` staff dashboard
-- `/staff/queue/:serviceId` selected service queue
-- `/admin` admin dashboard
+| Route                     | Purpose                |
+| ------------------------- | ---------------------- |
+| `/`                       | Home page              |
+| `/register`               | User registration      |
+| `/login`                  | User login             |
+| `/centres`                | Browse service centres |
+| `/centres/:id`            | View centre details    |
+| `/book-token`             | Book a queue token     |
+| `/bookings`               | View customer bookings |
+| `/bookings/:id`           | Track booking details  |
+| `/staff`                  | Staff dashboard        |
+| `/staff/queue/:serviceId` | Manage service queue   |
+| `/admin`                  | Admin dashboard        |
 
-## API reference
+## 7. Screenshots or Short Demonstration
 
-All request and response bodies use JSON. Protected routes require `Authorization: Bearer <JWT>`. Successful responses include `success: true`; errors include `success: false` and a `message`.
+The following screenshots demonstrate the main application workflows.
 
-| Method | Endpoint | Access | Purpose |
-| --- | --- | --- | --- |
-| GET | `/api/health` | Public | API health |
-| POST | `/api/auth/register` | Public | Create a customer (`role: "customer"`) or pending staff (`role: "staff"`) account; admin and unknown roles are rejected |
-| POST | `/api/auth/login` | Public | Sign in and receive a JWT |
-| GET | `/api/auth/me` | Signed in | Current account |
-| GET | `/api/centres` | Public | Browse active centres |
-| GET | `/api/centres/:id` | Public | Centre details |
-| GET | `/api/centres/:id/services` | Public | Active services for a centre |
-| GET | `/api/admin/centres` | Admin | List active and inactive centres |
-| POST | `/api/admin/centres` | Admin | Create a centre |
-| PUT/PATCH | `/api/admin/centres/:id` | Admin | Edit or activate/deactivate a centre |
-| DELETE | `/api/admin/centres/:id` | Admin | Delete a centre and its services |
-| GET | `/api/admin/centres/:centreId/services` | Admin | List active and inactive services |
-| POST | `/api/admin/centres/:centreId/services` | Admin | Add a service |
-| PATCH | `/api/admin/services/:serviceId` | Admin | Edit or activate/deactivate a service |
-| GET | `/api/admin/staff` | Admin | List staff and their centre assignments |
-| PATCH | `/api/admin/staff/:staffId/review` | Admin | Approve a pending request with an assigned `centreIds` array, or reject it with `action: "reject"` |
-| POST | `/api/admin/staff` | Admin | Provision a staff account and assign active centres |
-| PATCH | `/api/admin/staff/:staffId/centres` | Admin | Update a staff member's active centre assignments |
-| POST | `/api/tokens/book` | Customer | Book with `{ "centreId": "...", "serviceId": "..." }` |
-| GET | `/api/tokens/my-bookings` | Customer | List own bookings and queue calculations |
-| GET | `/api/tokens/:id` | Booking owner | View own booking and current queue calculations |
-| PATCH | `/api/tokens/:id/cancel` | Booking owner | Cancel an active booking |
-| GET | `/api/staff/services` | Assigned staff | List active services at assigned centres |
-| GET | `/api/staff/queue/:serviceId` | Assigned staff | View current waiting, serving, completed, and skipped tokens |
-| PATCH | `/api/staff/queue/:serviceId/next` | Assigned staff | Call the lowest-numbered waiting token |
-| PATCH | `/api/staff/tokens/:tokenId/complete` | Assigned staff | Complete the serving token |
-| PATCH | `/api/staff/tokens/:tokenId/skip` | Assigned staff | Skip the serving token |
+### Home Page
 
-Estimated waiting time is waiting customers ahead multiplied by the service average duration. The figure is approximate and changes as staff update the queue. The customer-entered travel time is used in the browser to suggest a departure time.
+![WaitLess Home Page](screenshots/home.png)
 
-## Staff provisioning
+### Customer Dashboard and Booking
 
-Roles are `customer`, `staff`, and `admin`. Public registration accepts only customer and staff; there is no public admin registration. Customers are active immediately. Admins are created locally by a trusted operator; the command asks for the password without echoing it and uses the User model's password hashing:
+![Customer Booking](screenshots/customer-booking.png)
 
-```sh
-cd server
-npm run provision:admin -- admin@example.com "WaitLess Admin"
-```
+### Queue Tracking
 
-There is no public admin registration endpoint and no default admin password. Sign in with this account and use `/admin` to manage centres, services, and staff.
+![Queue Tracking](screenshots/queue-tracking.png)
 
-Public staff registration creates a pending account with no staff permissions. Staff cannot sign in or use staff APIs until an administrator approves the request and assigns at least one active centre. The admin dashboard lists pending requests and provides approve/reject actions. Staff APIs recheck approval and active centre assignment on every request. Admin provisioning and the local staff command continue creating approved accounts with validated centre assignments. The local staff command prompts for the initial password without echoing it:
+### Staff Dashboard
 
-```sh
-cd server
-npm run provision:staff -- staff@example.com "Staff Name" 65a000000000000000000001
-```
+![Staff Dashboard](screenshots/staff-dashboard.png)
 
-Replace the example email, name, and 24-character ObjectId with the account details and an existing active centre ID. Add further centre IDs as additional arguments. Run it in an interactive terminal. Staff can only manage services at their assigned centres; the server checks the assignment for every staff queue request. Admins can change assignments in the dashboard or through the admin-only assignment API. No unauthenticated assignment API is exposed.
+### Admin Dashboard
 
-Create or refresh the built-in demo centre and services locally with:
+![Admin Dashboard](screenshots/admin-dashboard.png)
 
-```sh
-cd server
-npm run seed:demo
-```
+**Live Application:** [https://wait-less-two.vercel.app/]
 
-The command uses stable centre/service selectors and updates the same records on each run. It does not create an API endpoint or any user accounts.
+**GitHub Repository:** https://github.com/Harshi-1401/WaitLess
 
-## Tests and verification
+## 8. AI Development Experience – Code0
 
-With MongoDB and the backend running, run the integration suite:
+I used Code0 with Codex to understand and review my WaitLess project during the development and final verification stage.
 
-```sh
-cd server
-npm test
-```
+Since the application was already completed and deployed, I used Code0 in read-only mode to analyse the existing codebase without modifying the working application.
 
-The suite covers public admin-role escalation attempts, admin and staff role separation, admin centre/service/staff management, customer browsing, booking and cancellation, concurrent token assignment, queue positions and wait estimates, staff assignment authorization, queue transitions, invalid transitions, concurrent Call Next requests, and repeatable demo seeding. It creates temporary records and removes them after each script; the seed idempotency check uses and drops a separate random test database.
+Code0 helped me understand the overall project architecture, frontend and backend structure, authentication flow, queue management logic, database models, and existing tests.
 
-Role setup verification run on 2026-12-12:
+It also helped me identify important implementation details and prepare for technical discussions about the project.
 
-- Backend integration suite: all **79 checks passed** against the configured MongoDB instance, covering auth and admin-role escalation, customer/staff denial from admin operations, centre and service administration, staff provisioning and assignment, public browsing, token booking/cancellation and concurrency, staff queue authorization/transitions/concurrency, and demo seed idempotence.
-- Frontend production build: `npm run build` passed; Vite transformed 118 modules.
-- Backend health check: `GET /api/health` returned `{"success":true,"message":"WaitLess API is healthy."}`.
-- Ignore checks confirmed real `.env` files, node_modules, and build outputs are ignored; `.env.example` remains commit-eligible.
+I independently reviewed the Code0 findings against the actual source code to understand how the features were implemented.
+
+## 9. Specific Tasks Where Code0 Was Used
+
+### Task 1: Project Architecture Analysis
+
+- **What I asked:** Analyse the overall architecture and explain how the frontend, backend, and database communicate.
+- **How Code0 helped:** It explained the React, Express, and MongoDB integration and the responsibilities of different folders.
+- **What I verified:** I checked the actual project folder structure and application files.
+- **Outcome:** I gained a clearer understanding of the complete application architecture.
+
+### Task 2: Authentication and Authorization Review
+
+- **What I asked:** Review user registration, login, JWT authentication, password hashing, and role-based access.
+- **How Code0 helped:** It traced the authentication flow and explained the access restrictions for customers, staff, and administrators.
+- **What I verified:** I checked the authentication controllers, middleware, and user model.
+- **Outcome:** I understood how user authentication and role-based authorization are implemented.
+
+### Task 3: Queue Management Analysis
+
+- **What I asked:** Explain token generation, queue position calculation, waiting-time estimation, and staff queue operations.
+- **How Code0 helped:** It identified the atomic MongoDB counter update, queue calculation logic, and database constraints.
+- **What I verified:** I reviewed the token controllers, queue service, models, and indexes.
+- **Outcome:** I gained a better understanding of how duplicate token allocation is prevented and how queue operations are handled.
+
+### Task 4: Database and Testing Review
+
+- **What I asked:** Analyse the MongoDB models, relationships, indexes, and existing backend integration tests.
+- **How Code0 helped:** It explained the database structure and the purpose of the existing test scripts.
+- **What I verified:** I inspected the Mongoose models and test files. I did not execute database-modifying tests during this review.
+- **Outcome:** I understood the database relationships and the application functionalities covered by the existing tests.
+
+### Task 5: Technical Interview Preparation
+
+- **What I asked:** Identify important technical concepts, implementation details, and possible interview questions based on the actual project.
+- **How Code0 helped:** It highlighted important topics such as JWT authentication, atomic updates, queue consistency, and authorization.
+- **What I verified:** I compared the explanations with the actual implementation.
+- **Outcome:** It helped me prepare to explain my technical decisions and project implementation more confidently.
+
+---
